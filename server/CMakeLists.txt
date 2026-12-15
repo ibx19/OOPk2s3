@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(app
-    src/doctor.cpp
+    src/medical_staff.cpp
     src/main.cpp
 )
 
