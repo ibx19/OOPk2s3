@@ -1,57 +1,39 @@
-import { AppointmentCard } from "./components/AppointmentCard";
-import type { Appointment } from "./types";
+import { StaffCard } from "./components/StaffCard";
+import type { StaffMember } from "./types";
 
-const appointments: Appointment[] = [
-    {
-        id: "app-1",
-        patientName: "Иванов Алексей",
-        doctorName: "Смирнова Е. В.",
-        specialty: "Терапевт",
-        timeSlot: "2026-12-15 09:00",
-        cabinet: "101",
-    },
-    {
-        id: "app-2",
-        patientName: "Петрова Мария",
-        doctorName: "Смирнова Е. В.",
-        specialty: "Терапевт",
-        timeSlot: "2026-12-15 09:30",
-        cabinet: "101",
-    },
-    {
-        id: "app-3",
-        patientName: "Сидоров Дмитрий",
-        doctorName: "Волков А. Н.",
-        specialty: "Хирург",
-        timeSlot: "2026-12-15 10:00",
-        cabinet: "204",
-    },
-    {
-        id: "app-4",
-        patientName: "Козлова Анна",
-        doctorName: "Орлова И. С.",
-        specialty: "Невролог",
-        timeSlot: "2026-12-15 10:30",
-        cabinet: "305",
-    },
-    {
-        id: "app-5",
-        patientName: "Морозов Павел",
-        doctorName: "Волков А. Н.",
-        specialty: "Хирург",
-        timeSlot: "2026-12-15 11:00",
-        cabinet: "204",
-    },
+const staffList: StaffMember[] = [
+  {
+    id: "doc-1",
+    type: "therapist",
+    fullName: "Иванов Сергей Петрович",
+    cabinet: 204,
+    isAvailable: true,
+    district: "Участок №4",
+  },
+  {
+    id: "doc-2",
+    type: "specialist",
+    fullName: "Смирнова Анна Олеговна",
+    cabinet: 312,
+    isAvailable: true,
+    specialty: "Невролог",
+  },
+  {
+    id: "doc-3",
+    type: "diagnostician",
+    fullName: "Волков Алексей Николаевич",
+    cabinet: 118,
+    isAvailable: false,
+    equipment: "УЗИ-сканер",
+  },
 ];
 
 export default function App() {
-    return (
-        <main className= "catalog" >
-        {
-            appointments.map((appointment) => (
-                <AppointmentCard key= { appointment.id } appointment = { appointment } />
-      ))
-        }
-        </main>
+  return (
+    <main className="catalog">
+      {staffList.map((member) => (
+        <StaffCard key={member.id} staff={member} />
+      ))}
+    </main>
   );
 }

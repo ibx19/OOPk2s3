@@ -1,8 +1,25 @@
-export type Appointment = {
-  id: string;
-  patientName: string;
-  doctorName: string;
-  specialty: string;
-  timeSlot: string;
-  cabinet: string;
-};
+export type StaffMember =
+  | {
+      id: string;
+      type: "therapist";
+      fullName: string;
+      cabinet: number;
+      isAvailable: boolean;
+      district: string;
+    }
+  | {
+      id: string;
+      type: "specialist";
+      fullName: string;
+      cabinet: number;
+      isAvailable: boolean;
+      specialty: string;
+    }
+  | {
+      id: string;
+      type: "diagnostician";
+      fullName: string;
+      cabinet: number;
+      isAvailable: boolean;
+      equipment: string;
+    };
