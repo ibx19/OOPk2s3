@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { StaffCard } from "./components/StaffCard";
-import type { StaffMember } from "./types";
+import { StaffForm } from "./components/StaffForm";
+import type { NewStaffMember, StaffMember } from "./types";
 
-const staffList: StaffMember[] = [
+const initialStaff: StaffMember[] = [
   {
     id: "doc-1",
     type: "therapist",
@@ -29,8 +31,17 @@ const staffList: StaffMember[] = [
 ];
 
 export default function App() {
+  const [staffList, setStaffList] = useState<StaffMember[]>(initialStaff);
+
+  function handleAdd(draft: NewStaffMember) {
+    const id = `doc-${Date.now()}`;
+    const created: StaffMember = { ...draft, id };
+    setStaffList((prev) => [...prev, created]);
+  }
+
   return (
     <main className="catalog">
+      <StaffForm onAdd={handleAdd} />
       {staffList.map((member) => (
         <StaffCard key={member.id} staff={member} />
       ))}

@@ -23,3 +23,26 @@ export type StaffMember =
       isAvailable: boolean;
       equipment: string;
     };
+
+export type NewStaffMember =
+  | {
+      type: "therapist";
+      fullName: string;
+      cabinet: number;
+      isAvailable: boolean;
+      district: string;
+    }
+  | {
+      type: "specialist";
+      fullName: string;
+      cabinet: number;
+      isAvailable: boolean;
+      specialty: string;
+    }
+  | {
+      type: "diagnostician";
+      fullName: string;
+      cabinet: number;
+      isAvailable: boolean;
+      equipment: string;
+    };
