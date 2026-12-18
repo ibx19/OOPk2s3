@@ -1,56 +1,60 @@
 import { useEffect, useMemo, useState } from "react";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { StaffCard } from "./components/StaffCard";
 import { StaffForm } from "./components/StaffForm";
 import { useFetch } from "./hooks/useFetch";
 import type { NewStaffMember, StaffMember } from "./types";
 
+type RoleFilter = "all" | StaffMember["type"];
+
 const collator = new Intl.Collator("ru");
 
-export default function App() {
-  const { data, loading, error } = useFetch<StaffMember[]>("/staff.json");
-  const [extraStaff, setExtraStaff] = useState<StaffMember[]>([]);
+function StaffCatalog() {
+  const { data, loading, error, reload } = useFetch<StaffMember[]>("/staff.json");
+  const [extra, setExtra] = useState<StaffMember[]>([]);
   const [search, setSearch] = useState("");
+  const [role, setRole] = useState<RoleFilter>("all");
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
 
   useEffect(() => {
-    if (data) {
-      setExtraStaff([]);
-    }
+    if (data) setExtra([]);
   }, [data]);
 
   function handleAdd(draft: NewStaffMember) {
-    const created: StaffMember = { ...draft, id: `doc-${Date.now()}` };
-    setExtraStaff((prev) => [...prev, created]);
+    setExtra((prev) => [...prev, { ...draft, id: `doc-${Date.now()}` }]);
   }
 
-  const visibleStaff = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    const combined = [...(data ?? []), ...extraStaff];
-
-    return combined
-      .filter((member) => {
-        if (!query) return true;
-        return (
-          member.fullName.toLowerCase().includes(query) ||
-          String(member.cabinet).includes(query)
-        );
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return [...(data ?? []), ...extra]
+      .filter((m) => {
+        if (role !== "all" && m.type !== role) return false;
+        if (onlyAvailable && !m.isAvailable) return false;
+        if (!q) return true;
+        return m.fullName.toLowerCase().includes(q) || String(m.cabinet).includes(q);
       })
-      .sort((a, b) => {
-        const byName = collator.compare(a.fullName, b.fullName);
-        if (byName !== 0) return byName;
-        return a.cabinet - b.cabinet;
-      });
-  }, [data, extraStaff, search]);
+      .sort((a, b) => collator.compare(a.fullName, b.fullName) || a.cabinet - b.cabinet);
+  }, [data, extra, search, role, onlyAvailable]);
 
   if (loading) return <p>Загрузка…</p>;
-  if (error) return <p>Ошибка: {error}</p>;
+  if (error) {
+    return (
+      <div className="error-box">
+        <p>Ошибка: {error}</p>
+        <button type="button" onClick={reload}>
+          Повторить загрузку
+        </button>
+      </div>
+    );
+  }
 
   return (
     <main className="catalog">
       <StaffForm onAdd={handleAdd} />
 
-      <div className="search-box">
+      <div className="filters">
         <label>
-          Поиск сотрудника
+          Поиск
           <input
             type="search"
             value={search}
@@ -58,13 +62,40 @@ export default function App() {
             placeholder="ФИО или кабинет"
           />
         </label>
+
+        <label>
+          Тип
+          <select value={role} onChange={(e) => setRole(e.target.value as RoleFilter)}>
+            <option value="all">Все</option>
+            <option value="therapist">Терапевт</option>
+            <option value="specialist">Специалист</option>
+            <option value="diagnostician">Диагност</option>
+          </select>
+        </label>
+
+        <label>
+          <input
+            type="checkbox"
+            checked={onlyAvailable}
+            onChange={(e) => setOnlyAvailable(e.target.checked)}
+          />
+          Только ведут приём
+        </label>
       </div>
 
-      {visibleStaff.length === 0 ? (
+      {visible.length === 0 ? (
         <p>Ничего не найдено</p>
       ) : (
-        visibleStaff.map((member) => <StaffCard key={member.id} staff={member} />)
+        visible.map((member) => <StaffCard key={member.id} staff={member} />)
       )}
     </main>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <StaffCatalog />
+    </ErrorBoundary>
   );
 }
