@@ -6,6 +6,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(app
     src/medical_staff.cpp
+    src/patient.cpp
+    src/appointment.cpp
+    src/in_memory_repositories.cpp
     src/main.cpp
 )
 
