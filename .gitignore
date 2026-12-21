@@ -2,3 +2,7 @@
 server/build/
 
 .vscode/
+
+*.log
+
+*.log

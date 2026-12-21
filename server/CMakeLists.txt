@@ -9,6 +9,8 @@ add_executable(app
     src/patient.cpp
     src/appointment.cpp
     src/in_memory_repositories.cpp
+    src/audit_logger.cpp
+    src/polyclinic_service.cpp
     src/main.cpp
 )
 
