@@ -225,16 +225,18 @@ res.set_content(toJson(created).dump(2), "application/json; charset=utf-8");
 });
 });
 // POST /api/appointments/{id}/cancel
-svr.Post(R"(/api/appointments/([^/]+)/cancel)", [&appRepo](const httplib::Request& req, httplib::Response& res) {
-handleJson(res, & {
-std::string id = req.matches[1];
-auto found = appRepo.findById(id);
-if (!found.has_value()) throw NotFoundException("Приём не найден: " + id);
-found->cancel();
-appRepo.update(*found);
-res.set_content(toJson(*found).dump(2), "application/json; charset=utf-8");
-});
-});
+    // POST /api/appointments/{id}/cancel
+    svr.Post(R"(/api/appointments/([^/]+)/cancel)", [&appRepo](const httplib::Request& req, httplib::Response& res) {
+        handleJson(res, [&]() {
+            std::string id = req.matches[1];
+            auto found = appRepo.findById(id);
+            if (!found.has_value()) throw NotFoundException("Приём не найден: " + id);
+            found->cancel();
+            appRepo.update(*found);
+            res.set_content(toJson(*found).dump(2), "application/json; charset=utf-8");
+        });
+    });
+
 std::cout << "\nHTTP-сервер поликлиники запущен (100% по api_9.md): 127.0.0";
 svr.listen("0.0.0.0", 8080);
 return 0;

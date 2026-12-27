@@ -28,6 +28,44 @@ void PolyclinicService::registerStaff(std::unique_ptr<MedicalStaff> staff) {
     logger_->log("Добавлен врач: " + info);
 }
 
+void PolyclinicService::setStaffAvailability(const std::string& doctorId, bool isAvailable) {
+    auto* doctor = const_cast<MedicalStaff*>(staffRepo_.findById(doctorId));
+    if (!doctor) {
+        throw NotFoundException("Врач с ID '" + doctorId + "' не найден");
+    }
+    try {
+        if (isAvailable) {
+            doctor->openAppointmentSlot();
+        } else {
+            doctor->closeAppointmentSlot();
+        }
+    } catch (const std::logic_error& e) {
+        throw ConflictException(e.what());
+    }
+    logger_->log("Изменена доступность врача " + doctorId + ": " + (isAvailable ? "открыт" : "закрыт"));
+}
+
+void PolyclinicService::removeStaff(const std::string& doctorId) {
+    if (!staffRepo_.findById(doctorId)) {
+        throw NotFoundException("Врач с ID '" + doctorId + "' не найден");
+    }
+    for (const auto& app : appointmentRepo_.getAll()) {
+        if (app.doctorId() == doctorId && app.status() == AppointmentStatus::Scheduled) {
+            throw ConflictException("Нельзя удалить врача с активными приёмами");
+        }
+    }
+    staffRepo_.removeById(doctorId);
+    logger_->log("Удалён врач: " + doctorId);
+}
+
+const MedicalStaff* PolyclinicService::getStaffById(const std::string& id) const {
+    const auto* doc = staffRepo_.findById(id);
+    if (!doc) {
+        throw NotFoundException("Врач с ID '" + id + "' не найден");
+    }
+    return doc;
+}
+
 void PolyclinicService::registerPatient(Patient patient) {
     std::string info = patient.fullName() + " (" + patient.id() + ")";
     try {
@@ -49,7 +87,8 @@ Appointment PolyclinicService::bookAppointment(const std::string& appointmentId,
     if (!doctor->isAvailable()) {
         throw ConflictException("Запись к врачу '" + doctor->fullName() + "' закрыта");
     }
-    if (!patientRepo_.findById(patientId).has_value()) {
+    auto patientOpt = patientRepo_.findById(patientId);
+    if (!patientOpt.has_value()) {
         throw NotFoundException("Пациент с ID '" + patientId + "' не найден");
     }
 
@@ -61,7 +100,7 @@ Appointment PolyclinicService::bookAppointment(const std::string& appointmentId,
         if (existing.doctorId() == doctorId && existing.dateTime() == dateTime) {
             throw ConflictException("Конфликт времени: у врача уже есть приём на " + dateTime);
         }
-        if (existing.patientId() == patientId) {
+        if (existing.patientName() == patientOpt->fullName()) {
             ++activePatientAppointments;
         }
     }
@@ -71,10 +110,10 @@ Appointment PolyclinicService::bookAppointment(const std::string& appointmentId,
     }
 
     try {
-        Appointment created(appointmentId, doctorId, patientId, dateTime);
+        Appointment created(appointmentId, doctorId, patientOpt->fullName(), "0000000000000000", dateTime);
         appointmentRepo_.add(created);
         logger_->log("Создан приём " + appointmentId + ": врач=" + doctorId +
-                     ", пациент=" + patientId + ", время=" + dateTime);
+                     ", пациент=" + patientOpt->fullName() + ", время=" + dateTime);
         return created;
     } catch (const std::invalid_argument& e) {
         throw ValidationException(e.what());
