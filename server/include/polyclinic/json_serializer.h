@@ -3,19 +3,21 @@
 #include "polyclinic/medical_staff.h"
 #include "polyclinic/patient.h"
 #include <nlohmann/json.hpp>
+#include <string>
 
 inline nlohmann::json toJson(const MedicalStaff& staff) {
     nlohmann::json j = {
         {"id", staff.id()},
-        {"role", staff.role()},
+        {"type", staff.role()},
         {"fullName", staff.fullName()},
-        {"specialty", staff.specialty()},
         {"cabinet", staff.cabinet()},
         {"isAvailable", staff.isAvailable()}
     };
 
     if (const auto* therapist = dynamic_cast<const Therapist*>(&staff)) {
-        j["district"] = therapist->district();
+        j["district"] = "Участок №" + std::to_string(therapist->district());
+    } else if (dynamic_cast<const Specialist*>(&staff) != nullptr) {
+        j["specialty"] = staff.specialty();
     } else if (const auto* diagnostician = dynamic_cast<const Diagnostician*>(&staff)) {
         j["equipment"] = diagnostician->equipment();
     }
@@ -36,8 +38,9 @@ inline nlohmann::json toJson(const Appointment& app) {
     return {
         {"id", app.id()},
         {"doctorId", app.doctorId()},
-        {"patientId", app.patientId()},
+        {"patientName", app.patientName()},
+        {"policyNumber", app.policyNumber()},
         {"dateTime", app.dateTime()},
-        {"status", app.status() == AppointmentStatus::Scheduled ? "scheduled" : "cancelled"}
+        {"status", app.statusString()}
     };
 }
