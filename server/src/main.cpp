@@ -6,6 +6,7 @@
 #include <iostream>
 #include <memory>
 #include <string>
+#include <cstdlib>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -237,7 +238,12 @@ res.set_content(toJson(created).dump(2), "application/json; charset=utf-8");
         });
     });
 
-std::cout << "\nHTTP-сервер поликлиники запущен (100% по api_9.md): 127.0.0";
-svr.listen("0.0.0.0", 8080);
+    int port = 8080;
+    if (const char* envPort = std::getenv("PORT")) {
+        port = std::stoi(envPort);
+    }
+
+    std::cout << "\nHTTP-сервер поликлиники запущен на 0.0.0.0:" << port << "\n";
+    svr.listen("0.0.0.0", port);
 return 0;
 }
